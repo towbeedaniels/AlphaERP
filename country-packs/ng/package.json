@@ -1,0 +1,15 @@
+{
+  "name": "@alphaerp/country-pack-ng",
+  "version": "1.0.0",
+  "description": "Nigeria country pack for AlphaERP - tax rates, WHT matrix, PAYE brackets, statutory deductions",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.3.3"
+  }
+}

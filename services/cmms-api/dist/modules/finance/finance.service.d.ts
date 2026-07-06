@@ -1,0 +1,34 @@
+import { HttpService } from '@nestjs/axios';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+export declare class FinanceService {
+    private readonly httpService;
+    private readonly jwtService;
+    private readonly configService;
+    private readonly logger;
+    private readonly engineUrl;
+    private readonly jwtSecret;
+    constructor(httpService: HttpService, jwtService: JwtService, configService: ConfigService);
+    private buildServiceToken;
+    private request;
+    private getTenantId;
+    listAccounts(req: any, accountType?: string): Promise<any>;
+    getAccount(req: any, id: string): Promise<any>;
+    createAccount(req: any, dto: any): Promise<any>;
+    listJournalEntries(req: any, params?: any): Promise<any>;
+    getJournalEntry(req: any, id: string): Promise<any>;
+    reverseJournalEntry(req: any, id: string, reason: string, reversedBy: string): Promise<any>;
+    listInvoices(req: any, params?: any): Promise<any>;
+    getInvoice(req: any, id: string): Promise<any>;
+    getTaxRates(req: any, countryCode?: string, taxType?: string): Promise<any>;
+    getWHTMatrix(req: any, countryCode?: string): Promise<any>;
+    getPAYEBrackets(req: any, countryCode?: string, asOf?: string): Promise<any>;
+    computePAYE(req: any, grossPay: string, countryCode?: string): Promise<any>;
+    computeDeductions(req: any, grossPay: string, countryCode?: string): Promise<any>;
+    getTrialBalance(req: any, asOf?: string): Promise<any>;
+    getProfitLoss(req: any, from?: string, to?: string): Promise<any>;
+    getBalanceSheet(req: any, asOf?: string): Promise<any>;
+    listTransmissions(req: any, params?: any): Promise<any>;
+    getTransmission(req: any, id: string): Promise<any>;
+    retryTransmission(req: any, id: string): Promise<any>;
+}

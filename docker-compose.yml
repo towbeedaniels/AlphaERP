@@ -1,0 +1,93 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: alphaerp
+      POSTGRES_USER: alphaerp
+      POSTGRES_PASSWORD: alphaerp_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alphaerp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
+
+  couchdb:
+    image: couchdb:3
+    environment:
+      COUCHDB_USER: alphaerp
+      COUCHDB_PASSWORD: alphaerp_dev
+    ports:
+      - "5984:5984"
+    volumes:
+      - couchdata:/opt/couchdb/data
+    logging: *default-logging
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    logging: *default-logging
+
+  financial-engine:
+    build:
+      context: ./services/financial-engine
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: alphaerp
+      DB_USER: alphaerp
+      DB_PASSWORD: alphaerp_dev
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    logging: *default-logging
+
+  cmms-api:
+    build:
+      context: ./services/cmms-api
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3000"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: alphaerp
+      DB_USER: alphaerp
+      DB_PASSWORD: alphaerp_dev
+      COUCHDB_URL: http://alphaerp:alphaerp_dev@couchdb:5984
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_URL: redis://redis:6379
+      FINANCIAL_ENGINE_URL: http://financial-engine:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+      couchdb:
+        condition: service_started
+      redis:
+        condition: service_started
+    logging: *default-logging
+
+volumes:
+  pgdata:
+  couchdata:
+  redisdata:
